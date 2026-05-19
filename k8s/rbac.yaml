@@ -1,0 +1,61 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: claude-agent-sa
+  namespace: default
+  labels:
+    app: claude-agent
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: claude-agent-role
+  labels:
+    app: claude-agent
+rules:
+  # Core resources: pods, services, namespaces, nodes
+  - apiGroups: [""]
+    resources:
+      - pods
+      - pods/log
+      - services
+      - namespaces
+      - nodes
+      - endpoints
+      - configmaps
+    verbs: ["get", "list", "watch"]
+
+  # Apps: deployments, replicasets, statefulsets, daemonsets
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+      - deployments/scale
+      - replicasets
+      - statefulsets
+      - daemonsets
+    verbs: ["get", "list", "watch", "patch", "update"]
+
+  # Batch: jobs, cronjobs
+  - apiGroups: ["batch"]
+    resources:
+      - jobs
+      - cronjobs
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-agent-binding
+  labels:
+    app: claude-agent
+subjects:
+  - kind: ServiceAccount
+    name: claude-agent-sa
+    namespace: default
+roleRef:
+  kind: ClusterRole
+  name: claude-agent-role
+  apiGroup: rbac.authorization.k8s.io
